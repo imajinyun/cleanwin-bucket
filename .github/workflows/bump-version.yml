@@ -1,0 +1,50 @@
+name: Bump version on repository_dispatch
+
+on:
+  repository_dispatch:
+    types: [version-bump]
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update scoop manifest
+        shell: python
+        run: |
+          import json, pathlib, sys
+
+          version = "${{ github.event.client_payload.version }}"
+          sha256 = "${{ github.event.client_payload.sha256 }}"
+
+          manifest_path = pathlib.Path("bucket/cleanwin.json")
+          data = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+          data["version"] = version
+          data["architecture"]["64bit"]["hash"] = f"sha256:{sha256}"
+
+          urls = data["architecture"]["64bit"]["url"]
+          data["architecture"]["64bit"]["url"] = [
+              url.replace("v0.1.0", f"v{version}") if "v0.1.0" in url else url
+              for url in urls
+          ]
+          autoupdate_urls = data["autoupdate"]["architecture"]["64bit"]["url"]
+          # autoupdate uses $version token — no replacement needed
+
+          manifest_path.write_text(
+              json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+          print(f"Updated manifest to v{version} (sha256: {sha256[:16]}...)")
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bucket/cleanwin.json
+          git commit -m "chore: bump cleanwin to v${{ github.event.client_payload.version }}"
+          git push

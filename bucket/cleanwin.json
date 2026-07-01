@@ -1,0 +1,43 @@
+{
+  "version": "0.1.0",
+  "description": "AI-friendly Windows cleanup CLI with dry-run first, structured plans, and fail-closed deletion.",
+  "homepage": "https://github.com/imajinyun/cleanwin",
+  "license": "MIT",
+  "architecture": {
+    "64bit": {
+      "url": [
+        "https://ghproxy.net/https://github.com/imajinyun/cleanwin/releases/download/v0.1.0/cleanwin-windows-x64.zip",
+        "https://mirror.ghproxy.com/https://github.com/imajinyun/cleanwin/releases/download/v0.1.0/cleanwin-windows-x64.zip",
+        "https://github.com/imajinyun/cleanwin/releases/download/v0.1.0/cleanwin-windows-x64.zip"
+      ],
+      "hash": "sha256:REPLACE_WITH_SHA256"
+    }
+  },
+  "bin": [
+    "cleanwin.exe",
+    "cleanwin-mcp.exe"
+  ],
+  "checkver": "github",
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": [
+          "https://ghproxy.net/https://github.com/imajinyun/cleanwin/releases/download/v$version/cleanwin-windows-x64.zip",
+          "https://mirror.ghproxy.com/https://github.com/imajinyun/cleanwin/releases/download/v$version/cleanwin-windows-x64.zip",
+          "https://github.com/imajinyun/cleanwin/releases/download/v$version/cleanwin-windows-x64.zip"
+        ]
+      }
+    }
+  },
+  "notes": [
+    "Quick start:",
+    "  cleanwin --json doctor",
+    "  cleanwin --json inspect --categories temp,dev-cache --max-items 10",
+    "  cleanwin --json plan --categories temp --older-than-days 7 --output cleanwin-plan.json",
+    "",
+    "MCP server:",
+    "  cleanwin-mcp.exe  (stdio MCP server for AI assistants)",
+    "",
+    "Documentation: https://github.com/imajinyun/cleanwin"
+  ]
+}
